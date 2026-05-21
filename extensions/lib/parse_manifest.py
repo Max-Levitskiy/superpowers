@@ -10,7 +10,6 @@ Supported YAML subset:
 - Nested objects up to depth 2
 """
 import json
-import re
 import sys
 from pathlib import Path
 
