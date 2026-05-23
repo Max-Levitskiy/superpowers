@@ -5,6 +5,23 @@ description: Use when you have a written implementation plan to execute in a sep
 
 # Executing Plans
 
+## Storage Adapter
+
+- If `.superpowers/EXTENSIONS.md` declares a `plan` adapter, use its
+  `load_plan(id_or_slug)` instructions to fetch plan content instead of reading
+  a markdown file. Use `update_task_status(plan_id, task_idx, status)` to update
+  task state instead of editing `- [ ]` checkboxes in markdown.
+- Otherwise, read and write the markdown file directly using the conventions
+  documented in `writing-plans`.
+
+<!-- extension-event: before_task_execute -->
+Before executing each task, if `.superpowers/EXTENSIONS.md` lists hooks for
+`before_task_execute`, run them in declared order.
+
+<!-- extension-event: after_task_execute -->
+After executing each task (and before moving on), if `.superpowers/EXTENSIONS.md`
+lists hooks for `after_task_execute`, run them in declared order.
+
 ## Overview
 
 Load plan, review critically, execute all tasks, report when complete.
