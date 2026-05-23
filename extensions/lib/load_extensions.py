@@ -109,6 +109,120 @@ def validate(directory: Path) -> dict:
     return manifest
 
 
+def _load_config(path: Path) -> list:
+    if not path.is_file():
+        return []
+    try:
+        from parse_manifest import parse_yaml_subset
+        data = parse_yaml_subset(path.read_text(encoding="utf-8")) if path.name.endswith(".yml") else {}
+    except Exception as exc:
+        print(f"warning: failed to parse config {path}: {exc}", file=sys.stderr)
+        return []
+    entries = data.get("extensions") or []
+    if not isinstance(entries, list):
+        print(f"warning: 'extensions' in {path} is not a list; ignoring", file=sys.stderr)
+        return []
+    return entries
+
+
+def _merge_configs(user_entries: list, repo_entries: list) -> list:
+    """Merge user + repo entries. Repo wins on name conflict."""
+    by_name = {}
+    for entry in user_entries:
+        if isinstance(entry, dict) and entry.get("name"):
+            by_name[entry["name"]] = entry
+    for entry in repo_entries:
+        if isinstance(entry, dict) and entry.get("name"):
+            by_name[entry["name"]] = entry
+    return list(by_name.values())
+
+
+def _resolve_source(source: str, repo_root: Path, config_dir: Path) -> Path:
+    """Resolve a source string to a directory path.
+
+    Supported forms:
+      - github.com/owner/repo[@ref]   (handled later in Task 5)
+      - absolute path or ~/path
+      - relative path (relative to the config file's directory)
+    """
+    if source.startswith("github.com/"):
+        raise NotImplementedError("github sources implemented in Task 5")
+    expanded = Path(os.path.expanduser(source))
+    if not expanded.is_absolute():
+        expanded = (config_dir / expanded).resolve()
+    if not expanded.is_dir():
+        raise ValidationError(f"source path does not exist or is not a directory: {expanded}")
+    return expanded
+
+
+def load_all(repo_root: Path) -> list:
+    home = Path(os.environ.get("HOME", "")).expanduser()
+    user_config_path = home / ".superpowers" / "config.yml"
+    repo_config_path = repo_root / ".superpowers.yml"
+
+    user_entries = _load_config(user_config_path)
+    repo_entries = _load_config(repo_config_path)
+    merged = _merge_configs(user_entries, repo_entries)
+
+    if not merged:
+        # No configs declared; scan default extension directories.
+        scan_roots = [repo_root / ".superpowers" / "extensions",
+                      home / ".superpowers" / "extensions"]
+        for root in scan_roots:
+            if not root.is_dir():
+                continue
+            for child in sorted(root.iterdir()):
+                if not child.is_dir():
+                    continue
+                # Synthesize an entry pointing at the scanned dir.
+                manifest_path = None
+                for n in ("extension.yml", "extension.md"):
+                    p = child / n
+                    if p.is_file():
+                        manifest_path = p
+                        break
+                if manifest_path is None:
+                    continue
+                # Use the directory name as a provisional name; the manifest's
+                # own name field will override at validation time.
+                merged.append({"name": child.name, "source": str(child)})
+
+    loaded = []
+    for entry in merged:
+        if not isinstance(entry, dict):
+            print(f"warning: skipping non-object extension entry: {entry!r}", file=sys.stderr)
+            continue
+        name = entry.get("name")
+        source = entry.get("source")
+        if not name or not source:
+            print(f"warning: skipping entry missing name/source: {entry!r}", file=sys.stderr)
+            continue
+        config_dir = repo_config_path.parent if entry in repo_entries else user_config_path.parent
+        try:
+            ext_dir = _resolve_source(source, repo_root, config_dir)
+            manifest = validate(ext_dir)
+        except (ValidationError, NotImplementedError) as exc:
+            print(f"warning: skipping extension {name!r}: {exc}", file=sys.stderr)
+            continue
+        if manifest["name"] != name:
+            print(
+                f"warning: extension {name!r} manifest declares name {manifest['name']!r}; using manifest name",
+                file=sys.stderr,
+            )
+        loaded.append(manifest)
+    return loaded
+
+
+def cmd_load_all(argv) -> int:
+    if len(argv) != 1:
+        print("usage: load_extensions.py load-all <repo-root>", file=sys.stderr)
+        return 2
+    extensions = load_all(Path(argv[0]).resolve())
+    json.dump(extensions, sys.stdout, indent=2)
+    sys.stdout.write("\n")
+    return 0
+
+
 def cmd_validate(argv) -> int:
     if len(argv) != 1:
         print("usage: load_extensions.py validate <dir>", file=sys.stderr)
@@ -130,6 +244,8 @@ def main(argv):
     cmd = argv[1]
     if cmd == "validate":
         return cmd_validate(argv[2:])
+    if cmd == "load-all":
+        return cmd_load_all(argv[2:])
     print(f"unknown subcommand: {cmd}", file=sys.stderr)
     return 2
 
