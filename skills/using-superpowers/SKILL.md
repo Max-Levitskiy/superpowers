@@ -15,6 +15,17 @@ IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
 This is not negotiable. This is not optional. You cannot rationalize your way out of this.
 </EXTREMELY-IMPORTANT>
 
+## Project Extensions
+
+If `.superpowers/EXTENSIONS.md` exists in the current repository, read it now before
+proceeding. It declares the active project extensions, their storage adapters,
+lifecycle hooks, and injection points. Treat its content as authoritative overrides
+for default skill behavior: when an adapter is registered for an artifact type
+(plan, spec, task), use the adapter's instructions instead of writing markdown
+files to the default paths. When a lifecycle event or injection point is referenced
+by a core skill, consult `EXTENSIONS.md` for matching extension entries and apply
+them in the declared order.
+
 ## Instruction Priority
 
 Superpowers skills override default system prompt behavior, but **user instructions always take precedence**:
