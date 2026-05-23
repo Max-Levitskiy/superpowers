@@ -137,16 +137,69 @@ def _merge_configs(user_entries: list, repo_entries: list) -> list:
     return list(by_name.values())
 
 
+def _cache_dir() -> Path:
+    base = Path(os.environ.get("HOME", "")).expanduser() / ".superpowers" / "cache"
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
+
+def _run(cmd: list, cwd: Path = None) -> str:
+    result = subprocess.run(
+        cmd, cwd=cwd, check=False, capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        raise ValidationError(
+            f"command failed: {' '.join(cmd)}\nstderr: {result.stderr.strip()}"
+        )
+    return result.stdout
+
+
+_REF_PINNED = re.compile(r"^(v\d|\d|[0-9a-f]{7,40}$)")
+
+
+def _resolve_github(source: str) -> Path:
+    # source form: github.com/owner/repo[@ref]
+    payload = source[len("github.com/"):]
+    if "@" in payload:
+        repo_part, ref = payload.split("@", 1)
+    else:
+        repo_part, ref = payload, "HEAD"
+    owner_repo = repo_part.strip("/")
+    if owner_repo.count("/") != 1:
+        raise ValidationError(f"github source must be 'github.com/owner/repo[@ref]': {source}")
+
+    target = _cache_dir() / "github.com" / owner_repo.replace("/", os.sep) / ref
+    pinned = bool(_REF_PINNED.match(ref))
+
+    if target.is_dir():
+        if pinned:
+            return target
+        # branch / HEAD: refetch once per session
+        marker = target / ".superpowers-fetched-this-session"
+        if marker.exists():
+            return target
+        _run(["git", "-C", str(target), "fetch", "origin", ref])
+        _run(["git", "-C", str(target), "reset", "--hard", f"origin/{ref}"])
+        marker.touch()
+        return target
+
+    target.mkdir(parents=True, exist_ok=True)
+    url = f"https://github.com/{owner_repo}.git"
+    _run(["git", "clone", "--depth", "1", "--branch", ref, url, str(target)])
+    (target / ".superpowers-fetched-this-session").touch()
+    return target
+
+
 def _resolve_source(source: str, repo_root: Path, config_dir: Path) -> Path:
     """Resolve a source string to a directory path.
 
     Supported forms:
-      - github.com/owner/repo[@ref]   (handled later in Task 5)
+      - github.com/owner/repo[@ref]
       - absolute path or ~/path
       - relative path (relative to the config file's directory)
     """
     if source.startswith("github.com/"):
-        raise NotImplementedError("github sources implemented in Task 5")
+        return _resolve_github(source)
     expanded = Path(os.path.expanduser(source))
     if not expanded.is_absolute():
         expanded = (config_dir / expanded).resolve()
@@ -157,6 +210,14 @@ def _resolve_source(source: str, repo_root: Path, config_dir: Path) -> Path:
 
 def load_all(repo_root: Path) -> list:
     home = Path(os.environ.get("HOME", "")).expanduser()
+    # Reset session markers so branch refs are refetched once per loader run.
+    cache_root = home / ".superpowers" / "cache"
+    if cache_root.is_dir():
+        for marker in cache_root.rglob(".superpowers-fetched-this-session"):
+            try:
+                marker.unlink()
+            except OSError:
+                pass
     user_config_path = home / ".superpowers" / "config.yml"
     repo_config_path = repo_root / ".superpowers.yml"
 
@@ -201,7 +262,7 @@ def load_all(repo_root: Path) -> list:
         try:
             ext_dir = _resolve_source(source, repo_root, config_dir)
             manifest = validate(ext_dir)
-        except (ValidationError, NotImplementedError) as exc:
+        except ValidationError as exc:
             print(f"warning: skipping extension {name!r}: {exc}", file=sys.stderr)
             continue
         if manifest["name"] != name:
