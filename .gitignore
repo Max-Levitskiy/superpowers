@@ -5,3 +5,7 @@
 node_modules/
 inspo
 triage/
+
+# Superpowers extensions
+.superpowers/EXTENSIONS.md
+.superpowers/cache/
