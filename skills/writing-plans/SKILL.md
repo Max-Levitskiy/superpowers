@@ -15,12 +15,19 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
-- (User preferences for plan location override this default)
+**Save plans to:**
+
+- If `.superpowers/EXTENSIONS.md` declares a `plan` adapter, follow that adapter's `save_plan(slug, content_md, meta)` instructions instead of writing a markdown file. The adapter returns a canonical id; use that id as the plan identifier going forward.
+- Otherwise, save to `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`.
+- (User preferences for plan location override this default.)
 
 ## Scope Check
 
 If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+
+<!-- extension-injection: tech-stack-hints -->
+If `.superpowers/EXTENSIONS.md` declares any `tech-stack-hints` injection
+fragments, treat them as authoritative tech-stack context for this plan.
 
 ## File Structure
 
@@ -119,6 +126,10 @@ Every step must contain the actual content an engineer needs. These are **plan f
 - Exact commands with expected output
 - DRY, YAGNI, TDD, frequent commits
 
+<!-- extension-event: before_plan_write -->
+If `.superpowers/EXTENSIONS.md` lists hooks for `before_plan_write`, run them now
+in declared order before saving the plan.
+
 ## Self-Review
 
 After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
@@ -130,6 +141,10 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
+
+<!-- extension-event: after_plan_write -->
+If `.superpowers/EXTENSIONS.md` lists hooks for `after_plan_write`, run them now
+in declared order before proceeding to execution handoff.
 
 ## Execution Handoff
 
