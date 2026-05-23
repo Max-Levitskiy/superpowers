@@ -195,6 +195,14 @@ already use it in another harness.
 - **writing-skills** - Create new skills following best practices (includes testing methodology)
 - **using-superpowers** - Introduction to the skills system
 
+## Extensions
+
+Superpowers supports project-level extensions that can swap storage backends
+(plans, specs, tasks), inject project-specific context, and insert pipeline
+steps without forking skill content. See [`docs/extensions.md`](docs/extensions.md)
+to enable extensions in your repo, or [`extensions/README.md`](extensions/README.md)
+to author one.
+
 ## Philosophy
 
 - **Test-Driven Development** - Write tests first, always
