@@ -101,3 +101,7 @@ You: [Fix progress indicators]
 - Request clarification
 
 See template at: requesting-code-review/code-reviewer.md
+
+<!-- extension-injection: review-checklist-additions -->
+If `.superpowers/EXTENSIONS.md` declares any `review-checklist-additions`
+injection fragments, append them to the review checklist for this session.
