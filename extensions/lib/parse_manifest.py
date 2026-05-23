@@ -32,6 +32,13 @@ def _parse_scalar(value: str):
     value = value.strip()
     if not value:
         return ""
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1].strip()
+        if not inner:
+            return []
+        # Split on commas; each element goes through _parse_scalar recursively
+        # so that strings, ints, bools, and quoted scalars all work.
+        return [_parse_scalar(elem) for elem in inner.split(",")]
     if (value.startswith('"') and value.endswith('"')) or (
         value.startswith("'") and value.endswith("'")
     ):
