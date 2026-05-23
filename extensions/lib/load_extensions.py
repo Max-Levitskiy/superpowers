@@ -138,15 +138,21 @@ def _merge_configs(user_entries: list, repo_entries: list) -> list:
 
 
 def _cache_dir() -> Path:
-    base = Path(os.environ.get("HOME", "")).expanduser() / ".superpowers" / "cache"
+    home = os.environ.get("HOME") or os.path.expanduser("~")
+    if not home or home == "~":
+        home = "/tmp"
+    base = Path(home) / ".superpowers" / "cache"
     base.mkdir(parents=True, exist_ok=True)
     return base
 
 
 def _run(cmd: list, cwd: Path = None) -> str:
-    result = subprocess.run(
-        cmd, cwd=cwd, check=False, capture_output=True, text=True
-    )
+    try:
+        result = subprocess.run(
+            cmd, cwd=cwd, check=False, capture_output=True, text=True
+        )
+    except FileNotFoundError:
+        raise ValidationError(f"command not found: {cmd[0]}")
     if result.returncode != 0:
         raise ValidationError(
             f"command failed: {' '.join(cmd)}\nstderr: {result.stderr.strip()}"
@@ -154,7 +160,7 @@ def _run(cmd: list, cwd: Path = None) -> str:
     return result.stdout
 
 
-_REF_PINNED = re.compile(r"^(v\d|\d|[0-9a-f]{7,40}$)")
+_REF_PINNED = re.compile(r"^(v\d+([.\-+][0-9a-zA-Z.\-+]*)?|\d+(\.\d+)*|[0-9a-f]{7,40})$")
 
 
 def _resolve_github(source: str) -> Path:
