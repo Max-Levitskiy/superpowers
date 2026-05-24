@@ -191,7 +191,10 @@ def _resolve_github(source: str) -> Path:
 
     target.mkdir(parents=True, exist_ok=True)
     url = f"https://github.com/{owner_repo}.git"
-    _run(["git", "clone", "--depth", "1", "--branch", ref, url, str(target)])
+    if ref == "HEAD":
+        _run(["git", "clone", "--depth", "1", url, str(target)])
+    else:
+        _run(["git", "clone", "--depth", "1", "--branch", ref, url, str(target)])
     (target / ".superpowers-fetched-this-session").touch()
     return target
 
