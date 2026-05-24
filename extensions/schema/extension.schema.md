@@ -20,10 +20,9 @@ All `instructions` paths are resolved relative to the manifest file. Every refer
 
 ## Lifecycle Events (recognized)
 
-- `before_brainstorm`, `after_brainstorm`
+- `after_brainstorm`
 - `before_plan_write`, `after_plan_write`
 - `before_task_execute`, `after_task_execute`
-- `before_implementation`, `after_implementation`
 
 Hooks subscribing to other event names are allowed but will only fire if some skill emits them.
 

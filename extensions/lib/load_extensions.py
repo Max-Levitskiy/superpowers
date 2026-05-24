@@ -22,10 +22,9 @@ from parse_manifest import load_manifest  # noqa: E402
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 ADAPTER_TYPES = {"plan", "spec", "task", "note"}
 KNOWN_EVENTS = {
-    "before_brainstorm", "after_brainstorm",
+    "after_brainstorm",
     "before_plan_write", "after_plan_write",
     "before_task_execute", "after_task_execute",
-    "before_implementation", "after_implementation",
 }
 
 

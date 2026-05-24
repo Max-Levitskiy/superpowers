@@ -61,11 +61,10 @@ For each operation, document:
 
 ## Lifecycle Hooks
 
-Recognized events: `before_brainstorm`, `after_brainstorm`, `before_plan_write`,
-`after_plan_write`, `before_task_execute`, `after_task_execute`,
-`before_implementation`, `after_implementation`. A hook fragment describes
-exactly what the agent should do at that point. Keep hooks side-effect-scoped
-and idempotent where possible.
+Recognized events: `after_brainstorm`, `before_plan_write`,
+`after_plan_write`, `before_task_execute`, `after_task_execute`. A hook
+fragment describes exactly what the agent should do at that point. Keep hooks
+side-effect-scoped and idempotent where possible.
 
 ## Injection Points
 
