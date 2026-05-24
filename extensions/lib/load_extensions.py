@@ -280,6 +280,26 @@ def load_all(repo_root: Path) -> list:
                 file=sys.stderr,
             )
         loaded.append(manifest)
+
+    # Adapter conflict resolution: first-declared wins. Shadowed entries are
+    # removed from the loaded extension's adapter list and a warning is logged.
+    seen_types: dict = {}
+    for ext in loaded:
+        kept = []
+        for adapter in ext.get("adapters") or []:
+            atype = adapter.get("type")
+            if atype in seen_types:
+                print(
+                    f"warning: extension {ext['name']!r} adapter type {atype!r} "
+                    f"shadowed by earlier-declared extension {seen_types[atype]!r}; "
+                    f"dropping shadowed adapter",
+                    file=sys.stderr,
+                )
+                continue
+            seen_types[atype] = ext["name"]
+            kept.append(adapter)
+        ext["adapters"] = kept
+
     return loaded
 
 
