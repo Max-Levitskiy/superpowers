@@ -10,7 +10,7 @@ Extensions provide either `extension.yml` or `extension.md` (with YAML frontmatt
 | `version`     | yes      | string     | Semantic version (e.g. `0.1.0`).                                          |
 | `description` | yes      | string     | One-line summary.                                                         |
 | `requires`    | no       | object     | `{cli: [string]}` — binaries that must be on PATH.                        |
-| `adapters`    | no       | list       | Each: `{type: plan|spec|task, instructions: path}`.                        |
+| `adapters`    | no       | list       | Each: `{type: plan|spec|task|note, instructions: path}`.                   |
 | `hooks`       | no       | list       | Each: `{event: string, instructions: path}`.                              |
 | `injection_points` | no  | list       | Each: `{name: string, instructions: path}`.                                |
 
