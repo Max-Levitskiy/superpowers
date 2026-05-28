@@ -1,0 +1,12 @@
+name: mock
+version: 0.1.0
+description: Mock extension fixture used by extension API integration tests.
+adapters:
+  - type: plan
+    instructions: adapters/plan.md
+hooks:
+  - event: after_brainstorm
+    instructions: hooks/after-brainstorm.md
+injection_points:
+  - name: tech-stack-hints
+    instructions: inject/tech-stack.md

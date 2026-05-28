@@ -1,5 +1,14 @@
 # Superpowers Release Notes
 
+## Unreleased
+
+### Added
+
+- Extension API (`extensions/`, `docs/extensions.md`). Projects can declare
+  extensions in `.superpowers.yml` (or `~/.superpowers/config.yml`) to swap
+  storage backends, inject context, and insert pipeline steps. With no
+  configured extensions, behavior is unchanged.
+
 ## v5.1.0 (2026-04-30)
 
 ### Removals

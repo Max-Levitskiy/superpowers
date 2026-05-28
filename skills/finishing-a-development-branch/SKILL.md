@@ -249,3 +249,7 @@ git worktree prune  # Self-healing: clean up any stale registrations
 - Clean up worktree for Options 1 & 4 only
 - `cd` to main repo root before worktree removal
 - Run `git worktree prune` after removal
+
+<!-- extension-injection: commit-message-extras -->
+If `.superpowers/EXTENSIONS.md` declares any `commit-message-extras` injection
+fragments, incorporate their guidance into commit messages and PR descriptions.

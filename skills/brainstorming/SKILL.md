@@ -31,6 +31,11 @@ You MUST create a task for each of these items and complete them in order:
 8. **User reviews written spec** — ask user to review the spec file before proceeding
 9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
 
+<!-- extension-injection: project-conventions -->
+If `.superpowers/EXTENSIONS.md` declares any `project-conventions` injection
+fragments, read them now and let them shape clarifying questions and design
+decisions.
+
 ## Process Flow
 
 ```dot
@@ -108,8 +113,12 @@ digraph brainstorming {
 
 **Documentation:**
 
-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-  - (User preferences for spec location override this default)
+- Write the validated design (spec):
+  - If `.superpowers/EXTENSIONS.md` declares a `spec` adapter, use its
+    `save_spec(slug, content_md, meta)` instructions. The adapter returns a
+    canonical id; reference that id in subsequent skills.
+  - Otherwise, save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`.
+  - (User preferences for spec location override this default.)
 - Use elements-of-style:writing-clearly-and-concisely skill if available
 - Commit the design document to git
 
@@ -129,6 +138,10 @@ After the spec review loop passes, ask the user to review the written spec befor
 > "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
 
 Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+
+<!-- extension-event: after_brainstorm -->
+If `.superpowers/EXTENSIONS.md` lists hooks for `after_brainstorm`, run them now
+in declared order before invoking writing-plans.
 
 **Implementation:**
 
